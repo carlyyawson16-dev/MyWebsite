@@ -1,66 +1,47 @@
-const bookingForm = document.querySelector(".booking-form");
+const menuToggle = document.querySelector('.menu-toggle');
+const siteNav = document.querySelector('#site-nav');
 
-bookingForm.addEventListener("submit", function(e){
-    e.preventDefault();
-
-    alert("Thank you for booking with Zany_Edit Photography. We will contact you shortly.");
-
-    bookingForm.reset();
-});
-window.addEventListener("load", function(){
-    document.getElementById("loader").style.display = "none";
-});
-const galleryImages = document.querySelectorAll(".gallery img");
-const lightbox = document.getElementById("lightbox");
-const lightboxImg = document.getElementById("lightbox-img");
-const closeBtn = document.getElementById("close");
-
-galleryImages.forEach(img => {
-    img.addEventListener("click", () => {
-        lightbox.style.display = "flex";
-        lightboxImg.src = img.src;
-    });
+menuToggle.addEventListener('click', () => {
+  const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+  menuToggle.setAttribute('aria-expanded', String(!isOpen));
+  menuToggle.setAttribute('aria-label', isOpen ? 'Open navigation menu' : 'Close navigation menu');
+  siteNav.classList.toggle('is-open', !isOpen);
 });
 
-closeBtn.addEventListener("click", () => {
-    lightbox.style.display = "none";
+siteNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+  menuToggle.setAttribute('aria-expanded', 'false');
+  menuToggle.setAttribute('aria-label', 'Open navigation menu');
+  siteNav.classList.remove('is-open');
+}));
+
+document.querySelector('#themeBtn').addEventListener('click', () => document.body.classList.toggle('light-mode'));
+
+window.addEventListener('load', () => { document.querySelector('#loader').style.display = 'none'; });
+
+const lightbox = document.querySelector('#lightbox');
+const lightboxImg = document.querySelector('#lightbox-img');
+document.querySelectorAll('.gallery img').forEach((image) => image.addEventListener('click', () => {
+  lightboxImg.src = image.src;
+  lightboxImg.alt = image.alt;
+  lightbox.style.display = 'flex';
+  lightbox.setAttribute('aria-hidden', 'false');
+}));
+document.querySelector('#close').addEventListener('click', () => {
+  lightbox.style.display = 'none';
+  lightbox.setAttribute('aria-hidden', 'true');
 });
-const counters = document.querySelectorAll('.counter');
 
-counters.forEach(counter => {
-
-const updateCounter = () => {
-
-const target = +counter.getAttribute('data-target');
-const count = +counter.innerText;
-
-const increment = target / 100;
-
-if(count < target){
-counter.innerText = Math.ceil(count + increment);
-setTimeout(updateCounter,20);
-}else{
-counter.innerText = target;
-}
-
-};
-
-updateCounter();
-
+document.querySelector('#bookingForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  window.open('https://wa.me/233539902439?text=Test%20Booking', '_blank');
 });
-document.getElementById("themeBtn")
-.addEventListener("click", () => {
 
-document.body.classList.toggle("light-mode");
-
-});
-document.getElementById("bookingForm").addEventListener("submit", function(e){
-
-e.preventDefault();
-
-window.open(
-"https://wa.me/233539902439?text=Test Booking",
-"_blank"
-);
-
+document.querySelectorAll('.counter').forEach((counter) => {
+  const target = Number(counter.dataset.target);
+  const step = Math.max(1, Math.ceil(target / 100));
+  const update = () => {
+    const current = Number(counter.textContent);
+    if (current < target) { counter.textContent = String(Math.min(target, current + step)); setTimeout(update, 20); }
+  };
+  update();
 });
